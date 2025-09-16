@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GateDash — Food to Your Gate</title>
+  <meta name="description" content="Order from airport restaurants and get it walked to your gate. Pay securely via Square.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>✈️</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .card { background:#fff; border:1px solid #e5e7eb; border-radius:1rem; padding:1rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    .muted { color:#6b7280; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <header class="max-w-6xl mx-auto px-4 py-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="text-2xl">✈️</div>
+      <div>
+        <h1 class="text-2xl font-semibold">GateDash</h1>
+        <p class="muted text-sm">Airport food, delivered to your gate</p>
+      </div>
+    </div>
+    <div class="text-sm muted">Payments by <span class="font-semibold">Square</span></div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pb-24 grid lg:grid-cols-3 gap-6">
+    <!-- Left: Order form -->
+    <section class="lg:col-span-2 space-y-6">
+      <div class="card">
+        <h2 class="text-xl font-semibold">Your Gate & Details</h2>
+        <div class="mt-3 grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm muted mb-1">Gate Number</label>
+            <input id="gateInput" class="w-full border rounded-lg px-3 py-2" placeholder="e.g., A12" />
+          </div>
+          <div>
+            <label class="block text-sm muted mb-1">Passenger Name</label>
+            <input id="nameInput" class="w-full border rounded-lg px-3 py-2" placeholder="e.g., Mahdi A." />
+          </div>
+        </div>
+        <p class="text-xs muted mt-2">We’ll display your gate on the runner’s ticket and handoff code.</p>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <h2 class="text-xl font-semibold">Menu</h2>
+          <div class="flex items-center gap-2">
+            <label class="text-sm muted">Category</label>
+            <select id="categorySelect" class="border rounded px-2 py-1">
+              <option value="__all__" selected>All</option>
+            </select>
+            <input id="searchInput" class="border rounded px-2 py-1" placeholder="Search items..." />
+          </div>
+          <div class="text-sm muted grow text-right">From restaurants inside this terminal</div>
+        </div>
+        <div id="menuNotice" class="mt-3 text-sm text-amber-700 hidden"></div>
+        <div id="menu" class="mt-4 grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Right: Cart -->
+    <aside class="space-y-6">
+      <div class="card">
+        <h2 class="text-xl font-semibold">Your Order</h2>
+        <div id="cartEmpty" class="muted text-sm mt-2">No items yet.</div>
+        <div id="cartList" class="mt-2 hidden space-y-3"></div>
+        <hr class="my-4">
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+          <div class="flex items-center justify-between"><span>Service Fee</span><span id="serviceFee">$1.99</span></div>
+          <div class="flex items-center justify-between"><span>Delivery Fee</span><span id="deliveryFee">$4.99</span></div>
+          <div class="flex items-center justify-between"><span>Tax (6%)</span><span id="tax">$0.00</span></div>
+          <div class="flex items-center justify-between">
+            <span>Tip</span>
+            <select id="tipPct" class="border rounded px-2 py-1">
+              <option value="0.18" selected>18%</option>
+              <option value="0.20">20%</option>
+              <option value="0.25">25%</option>
+              <option value="0.30">30%</option>
+            </select>
+          </div>
+          <hr>
+          <div class="flex items-center justify-between font-semibold text-lg">
+            <span>Total</span><span id="total">$0.00</span>
+          </div>
+        </div>
+        <button id="checkoutBtn" class="mt-4 w-full bg-black text-white rounded-lg py-3 disabled:opacity-50" disabled>Pay Securely with Square</button>
+        <p class="text-xs muted mt-2">You’ll be redirected to Square to complete payment. Your handoff code and runner updates will be shown after payment.</p>
+      </div>
+
+      <div class="card text-sm">
+        <h3 class="font-semibold mb-2">How it works</h3>
+        <ol class="list-decimal pl-4 space-y-1 muted">
+          <li>Pick items and confirm your gate.</li>
+          <li>Pay securely via Square.</li>
+          <li>We walk your order to your gate — no leaving, no baggage haul.</li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-xs muted">
+    © <span id="year"></span> GateDash. Not affiliated with airlines or airport brands.
+  </footer>
+
+  <script>
+    
+const state = { cart: [], fees: { service: 199, delivery: 499 }, taxRate: 0.06, tipPct: 0.18 };
+const $ = (id) => document.getElementById(id);
+
+function format(cents){ return `$${(cents/100).toFixed(2)}`; }
+
+function renderCart(){
+  const list = $("cartList"); const empty = $("cartEmpty");
+  if(state.cart.length === 0){ list.classList.add("hidden"); empty.classList.remove("hidden"); $("checkoutBtn").disabled = true; updateTotals(); return; }
+  list.classList.remove("hidden"); empty.classList.add("hidden"); $("checkoutBtn").disabled = false;
+  list.innerHTML = state.cart.map((it,i)=>`
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="font-medium">${it.name}</div>
+        <div class="text-xs muted">${it.restaurant} • Qty ${it.qty}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="text-xs px-2 py-1 border rounded" data-action="dec" data-index="${i}">-</button>
+        <div>${it.qty}</div>
+        <button class="text-xs px-2 py-1 border rounded" data-action="inc" data-index="${i}">+</button>
+        <div class="w-16 text-right">${format(it.price_cents * it.qty)}</div>
+      </div>
+    </div>`).join("");
+
+  // attach handlers (delegated via list)
+  list.onclick = (e)=>{
+    const btn = e.target.closest("button[data-action]");
+    if(!btn) return;
+    const i = parseInt(btn.dataset.index,10);
+    if(btn.dataset.action === "inc"){ state.cart[i].qty++; }
+    if(btn.dataset.action === "dec"){ state.cart[i].qty = Math.max(1, state.cart[i].qty-1); }
+    renderCart();
+  };
+  updateTotals();
+}
+
+function updateTotals(){
+  const subtotalCents = state.cart.reduce((s,it)=> s + it.price_cents * it.qty, 0);
+  const service = state.fees.service;
+  const delivery = state.fees.delivery;
+  const tax = Math.round((subtotalCents + service + delivery) * state.taxRate);
+  const tip = Math.round((subtotalCents + service + delivery + tax) * state.tipPct);
+  const total = subtotalCents + service + delivery + tax + tip;
+
+  $("subtotal").textContent = format(subtotalCents);
+  $("serviceFee").textContent = format(service);
+  $("deliveryFee").textContent = format(delivery);
+  $("tax").textContent = format(tax);
+  $("total").textContent = format(total);
+}
+
+function addItemDirect(name, price_cents, restaurant){
+  const id = (name || "").toLowerCase().replace(/[^a-z0-9]+/g,"_");
+  const existing = state.cart.find(x => x.id === id);
+  if(existing){ existing.qty++; } else { state.cart.push({id, name, price_cents, restaurant: restaurant || "Airport Restaurant", qty:1}); }
+  renderCart();
+}
+
+let MENU_DATA = null;
+let FLAT_ITEMS = []; // flattened items for filtering
+
+function buildFlatItems(data){
+  const out = [];
+  for(const cat of data.categories){
+    for(const it of cat.items){
+      out.push({
+        id: it.id || (it.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"_"),
+        name: it.name,
+        price_cents: it.price_cents,
+        restaurant: it.restaurant || data.restaurant || "Starbucks (In-Terminal)",
+        category: cat.name
+      });
+    }
+  }
+  return out;
+}
+
+function renderMenuCards(items, data){
+  const menu = $("menu");
+  if(!items || items.length === 0){
+    menu.innerHTML = '<div class="muted text-sm">No items match your filters.</div>';
+    return;
+  }
+  menu.innerHTML = items.map(it => `
+    <div class="border rounded-xl p-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">${it.name}</div>
+          <div class="text-xs muted">${it.restaurant}</div>
+          <div class="text-sm mt-1">${format(it.price_cents)}</div>
+        </div>
+        <button class="px-3 py-2 bg-gray-900 text-white rounded-lg add-btn"
+                data-name="${it.name.replace(/"/g,'&quot;')}"
+                data-price="${it.price_cents}"
+                data-restaurant="${it.restaurant.replace(/"/g,'&quot;')}">Add</button>
+      </div>
+    </div>`).join("");
+
+  // attach add handlers
+  document.querySelectorAll(".add-btn").forEach(btn=>{
+    btn.onclick = ()=> addItemDirect(btn.dataset.name, parseInt(btn.dataset.price,10), btn.dataset.restaurant);
+  });
+}
+
+function applyFilters(){
+  const catVal = $("categorySelect").value;
+  const term = $("searchInput").value.trim().toLowerCase();
+  const items = FLAT_ITEMS.filter(it => {
+    const catOk = (catVal === "__all__" || it.category === catVal);
+    const termOk = !term || (it.name + " " + it.restaurant).toLowerCase().includes(term);
+    return catOk && termOk;
+  });
+  renderMenuCards(items, MENU_DATA);
+}
+
+function loadMenu(){
+  const notice = $("menuNotice");
+  const sel = $("categorySelect");
+  console.log("Loading menu from ./assets/menu.json …");
+  fetch("./assets/menu.json?_ts=" + Date.now())
+    .then(r=>{
+      if(!r.ok){ throw new Error("Menu not found (HTTP " + r.status + "). Make sure assets/menu.json is deployed."); }
+      return r.json();
+    })
+    .then(data=>{
+      console.log("Menu loaded:", data);
+      MENU_DATA = data;
+      FLAT_ITEMS = buildFlatItems(data);
+      // Populate categories
+      sel.innerHTML = '<option value="__all__" selected>All</option>';
+      for(const cat of data.categories){
+        const opt = document.createElement("option");
+        opt.value = cat.name;
+        opt.textContent = cat.name;
+        sel.appendChild(opt);
+      }
+      applyFilters();
+    })
+    .catch(err=>{
+      console.error("Menu load error:", err);
+      notice.classList.remove("hidden");
+      notice.textContent = "⚠️ " + err.message;
+    });
+}
+
+$("tipPct").addEventListener("change", (e)=>{ state.tipPct = parseFloat(e.target.value || "0.18"); updateTotals(); });
+$("categorySelect").addEventListener("change", applyFilters);
+$("searchInput").addEventListener("input", applyFilters);
+
+$("checkoutBtn").addEventListener("click", async ()=>{
+  if(state.cart.length === 0) return;
+  const name = $("nameInput").value.trim() || "Passenger";
+  const gate = $("gateInput").value.trim() || "Gate ?";
+  const payload = {
+    items: state.cart.map(it => ({ name: it.name, price_cents: it.price_cents, qty: it.qty })),
+    deliveryFee: state.fees.delivery,
+    serviceFee: state.fees.service,
+    taxRate: state.taxRate,
+    tipPct: state.tipPct,
+    redirectUrl: window.location.origin + "/?paid=1&gate=" + encodeURIComponent(gate) + "&name=" + encodeURIComponent(name) 
+  };
+  const res = await fetch("/.netlify/functions/create-checkout", {
+    method: "POST",
+    headers: {"content-type":"application/json"},
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok){
+    alert("Could not create Square checkout. Please try again.");
+    return;
+  }
+  const data = await res.json();
+  if(data && data.url){
+    window.location.href = data.url;
+  } else {
+    alert("Checkout link unavailable.");
+  }
+});
+
+// Paid state confirmation
+const params = new URLSearchParams(location.search);
+if(params.get("paid")){
+  const gate = params.get("gate") || "your gate";
+  const name = params.get("name") || "Passenger";
+  alert("Payment confirmed. We'll walk your order to " + gate + ". Thank you, " + name + "!");
+}
+
+loadMenu();
+renderCart();
+$("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

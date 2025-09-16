@@ -1,0 +1,8 @@
+{
+  "name": "gatedash-square-dynamic-tip",
+  "private": true,
+  "dependencies": {
+    "square": "^38.0.0",
+    "uuid": "^9.0.1"
+  }
+}
