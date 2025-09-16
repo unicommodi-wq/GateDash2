@@ -1,0 +1,235 @@
+{
+  "restaurant": "Starbucks (In\u2011Terminal)",
+  "categories": [
+    {
+      "name": "Espresso & Lattes (Grande)",
+      "items": [
+        {
+          "id": "caff\u00e8_latte",
+          "name": "Caff\u00e8 Latte",
+          "price_cents": 965
+        },
+        {
+          "id": "cappuccino",
+          "name": "Cappuccino",
+          "price_cents": 975
+        },
+        {
+          "id": "caramel_macchiato",
+          "name": "Caramel Macchiato",
+          "price_cents": 1075
+        },
+        {
+          "id": "caff\u00e8_americano",
+          "name": "Caff\u00e8 Americano",
+          "price_cents": 895
+        },
+        {
+          "id": "flat_white",
+          "name": "Flat White",
+          "price_cents": 1045
+        },
+        {
+          "id": "mocha",
+          "name": "Mocha",
+          "price_cents": 1095
+        },
+        {
+          "id": "white_chocolate_mocha",
+          "name": "White Chocolate Mocha",
+          "price_cents": 1115
+        },
+        {
+          "id": "pistachio_latte_(seasonal)",
+          "name": "Pistachio Latte (Seasonal)",
+          "price_cents": 1195
+        },
+        {
+          "id": "pumpkin_spice_latte_(seasonal)",
+          "name": "Pumpkin Spice Latte (Seasonal)",
+          "price_cents": 1175
+        }
+      ]
+    },
+    {
+      "name": "Cold Coffee (Grande)",
+      "items": [
+        {
+          "id": "cold_brew_coffee",
+          "name": "Cold Brew Coffee",
+          "price_cents": 995
+        },
+        {
+          "id": "vanilla_sweet_cream_cold_brew",
+          "name": "Vanilla Sweet Cream Cold Brew",
+          "price_cents": 1045
+        },
+        {
+          "id": "iced_caff\u00e8_latte",
+          "name": "Iced Caff\u00e8 Latte",
+          "price_cents": 965
+        },
+        {
+          "id": "iced_caramel_macchiato",
+          "name": "Iced Caramel Macchiato",
+          "price_cents": 1095
+        },
+        {
+          "id": "iced_brown_sugar_oatmilk_shaken_espresso",
+          "name": "Iced Brown Sugar Oatmilk Shaken Espresso",
+          "price_cents": 1125
+        }
+      ]
+    },
+    {
+      "name": "Refreshers\u2122 (Grande)",
+      "items": [
+        {
+          "id": "strawberry_a\u00e7a\u00ed_refresher",
+          "name": "Strawberry A\u00e7a\u00ed Refresher",
+          "price_cents": 995
+        },
+        {
+          "id": "mango_dragonfruit_refresher",
+          "name": "Mango Dragonfruit Refresher",
+          "price_cents": 995
+        },
+        {
+          "id": "pineapple_passionfruit_refresher",
+          "name": "Pineapple Passionfruit Refresher",
+          "price_cents": 995
+        }
+      ]
+    },
+    {
+      "name": "Frappuccino\u00ae Blended (Grande)",
+      "items": [
+        {
+          "id": "coffee_frappuccino",
+          "name": "Coffee Frappuccino",
+          "price_cents": 1045
+        },
+        {
+          "id": "mocha_frappuccino",
+          "name": "Mocha Frappuccino",
+          "price_cents": 1095
+        },
+        {
+          "id": "caramel_frappuccino",
+          "name": "Caramel Frappuccino",
+          "price_cents": 1095
+        },
+        {
+          "id": "vanilla_bean_cr\u00e8me_frappuccino",
+          "name": "Vanilla Bean Cr\u00e8me Frappuccino",
+          "price_cents": 1065
+        }
+      ]
+    },
+    {
+      "name": "Tea & More (Grande)",
+      "items": [
+        {
+          "id": "chai_tea_latte",
+          "name": "Chai Tea Latte",
+          "price_cents": 1045
+        },
+        {
+          "id": "matcha_latte",
+          "name": "Matcha Latte",
+          "price_cents": 1095
+        },
+        {
+          "id": "hot_chocolate",
+          "name": "Hot Chocolate",
+          "price_cents": 945
+        }
+      ]
+    },
+    {
+      "name": "Breakfast Sandwiches",
+      "items": [
+        {
+          "id": "bacon,_gouda_and_egg_sandwich",
+          "name": "Bacon, Gouda & Egg Sandwich",
+          "price_cents": 1045
+        },
+        {
+          "id": "sausage,_cheddar_and_egg_sandwich",
+          "name": "Sausage, Cheddar & Egg Sandwich",
+          "price_cents": 995
+        },
+        {
+          "id": "turkey_bacon,_cheddar_and_egg_white_sandwich",
+          "name": "Turkey Bacon, Cheddar & Egg White Sandwich",
+          "price_cents": 1025
+        },
+        {
+          "id": "impossible\u2122_breakfast_sandwich",
+          "name": "Impossible\u2122 Breakfast Sandwich",
+          "price_cents": 1145
+        },
+        {
+          "id": "egg_bites:_bacon_and_gruy\u00e8re",
+          "name": "Egg Bites: Bacon & Gruy\u00e8re",
+          "price_cents": 1095
+        },
+        {
+          "id": "egg_bites:_egg_white_and_roasted_red_pepper",
+          "name": "Egg Bites: Egg White & Roasted Red Pepper",
+          "price_cents": 1075
+        }
+      ]
+    },
+    {
+      "name": "Bakery",
+      "items": [
+        {
+          "id": "butter_croissant",
+          "name": "Butter Croissant",
+          "price_cents": 895
+        },
+        {
+          "id": "chocolate_croissant",
+          "name": "Chocolate Croissant",
+          "price_cents": 945
+        },
+        {
+          "id": "cheese_danish",
+          "name": "Cheese Danish",
+          "price_cents": 925
+        },
+        {
+          "id": "iced_lemon_loaf",
+          "name": "Iced Lemon Loaf",
+          "price_cents": 965
+        },
+        {
+          "id": "blueberry_muffin",
+          "name": "Blueberry Muffin",
+          "price_cents": 915
+        },
+        {
+          "id": "pumpkin_cream_cheese_muffin_(seasonal)",
+          "name": "Pumpkin Cream Cheese Muffin (Seasonal)",
+          "price_cents": 955
+        },
+        {
+          "id": "everything_bagel",
+          "name": "Everything Bagel",
+          "price_cents": 795
+        },
+        {
+          "id": "plain_bagel",
+          "name": "Plain Bagel",
+          "price_cents": 785
+        },
+        {
+          "id": "cream_cheese_(add\u2011on)",
+          "name": "Cream Cheese (Add\u2011on)",
+          "price_cents": 595
+        }
+      ]
+    }
+  ]
+}
